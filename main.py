@@ -17,9 +17,9 @@ TT={};H={};ND=[0];CAP=[30000]
 def jr(b,s,i,p,pa,ca,out):
  f=0
  for j,k,dr in N[i]:
-  if k>=0 and(abs(p)==2 or dr*s>0)and b[j]*s<0 and b[k]==0:
+  if k>=0 and(p*p==4 or dr*s>0)and b[j]*s<0 and b[k]==0:
    f=1;q=b[j];b[j]=0;b[i]=0;b[k]=p
-   if abs(p)==1 and(k>=28 if s>0 else k<4):out.append((pa+(k,),ca+(j,)))
+   if p*p==1 and k%28<4:out.append((pa+(k,),ca+(j,)))
    else:jr(b,s,k,p,pa+(k,),ca+(j,),out)
    b[k]=0;b[i]=p;b[j]=q
  if not f and ca:out.append((pa,ca))
@@ -32,28 +32,28 @@ def gen(b,s):
  for i,p in enumerate(b):
   if p*s>0:
    for j,k,dr in N[i]:
-    if(abs(p)==2 or dr*s>0)and b[j]==0:m.append(((i,j),()))
+    if(p*p==4 or dr*s>0)and b[j]==0:m.append(((i,j),()))
  return m
 def ap(b,m,s):
  c=b[:];p=c[m[0][0]];c[m[0][0]]=0
  for q in m[1]:c[q]=0
- e=m[0][-1];c[e]=2*s if abs(p)==1 and(e>=28 if s>0 else e<4)else p
+ e=m[0][-1];c[e]=2*s if p*p==1 and e%28<4 else p
  return c
 def ev(b):
  v=0;n=0;m=0
  for i,p in enumerate(b):
   if p:
    n+=1
-   if p>0:v+=(130-30*(p==1))+(PM[i] if p==1 else PK[i]);m+=130-30*(p==1)
-   else:v-=(130-30*(p==-1))+(PM[M[i]] if p==-1 else PK[M[i]]);m-=130-30*(p==-1)
+   if p>0:x=130-30*(p==1);v+=x+(PM[i] if p==1 else PK[i]);m+=x
+   else:x=130-30*(p==-1);v-=x+(PM[M[i]] if p==-1 else PK[M[i]]);m-=x
  return v+m*(24-n)//96
 def ordm(ms,bm,b):
  def k(m):
   v=0
-  for q in m[1]:v+=300 if abs(b[q])==2 else 100
+  for q in m[1]:v+=300 if b[q]*b[q]==4 else 100
   e=m[0][-1];p=b[m[0][0]]
-  if abs(p)==1 and(e>=28 or e<4):v+=60
-  if bm and m==bm:return 9999
+  if p*p==1 and e%28<4:v+=60
+  if m==bm:return 9999
   return v*10+min(H.get((m[0][0],m[0][-1]),0),300)
  return sorted(ms,key=k,reverse=True)
 def sr(b,s,d,a,be,pl,c):
@@ -76,7 +76,7 @@ def sr(b,s,d,a,be,pl,c):
   if a>=be:
    H[(m[0][0],m[0][-1])]=H.get((m[0][0],m[0][-1]),0)+d*d;fl=1;break
  if len(TT)>150000:TT.clear()
- TT[t]=(d,1 if fl==1 else(0 if bs>ao else 2),bs,bm)
+ TT[t]=d,1 if fl==1 else(0 if bs>ao else 2),bs,bm
  return bs
 def qs(b,s,a,be,pl,c):
  ND[0]+=1
@@ -87,7 +87,9 @@ def qs(b,s,a,be,pl,c):
  st=s*ev(b)
  if st>=be:return st
  if st>a:a=st
- if not ms[0][1]:return a
+ if not ms[0][1]:
+  ms=[m for m in ms if b[m[0][0]]in(1,-1)and m[0][-1]%28<4]
+  if not ms:return a
  for m in ordm(ms,None,b):
   v=-qs(ap(b,m,s),-s,-be,-a,pl+1,0 if m[1] else c+1)
   if v>a:a=v
@@ -101,12 +103,12 @@ def choose(pos,legal):
  if len(ms)==1:return txt(ms[0])
  bm=None
  CAP[0]=60000 if sum(1 for p in b if p)<16 else 30000
- for d in range(1,10):
+ for d in range(1,11):
   ND[0]=0
   try:
    bs=-10**9
    for m in ordm(ms,bm,b):
-    v=-sr(ap(b,m,s),-s,d-1,-10**9,10**9,1,0 if m[1] else nc+1)
+    v=-sr(ap(b,m,s),-s,d-1,-10**9,-bs,1,0 if m[1] else nc+1)
     if v>bs:bs=v;bm=m
    if ND[0]>(25000 if CAP[0]>30000 else 12000):break
   except OverflowError:break
