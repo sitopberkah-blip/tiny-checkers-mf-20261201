@@ -9,7 +9,7 @@ for i in range(32):
   a=r+dr;b=f+df
   if 0<=a<8 and 0<=b<8:
    j=a*4+(b-(a&1))//2;c=a+dr;e=b+df;d.append((j,c*4+(e-(c&1))//2 if 0<=c<8 and 0<=e<8 else-1,dr))
- N.append(d);M.append((7-r)*4+3-i%4);PM.append((A[r]+3 if 1<r<6 and 1<f<6 else 0)-(f in(0,7))+(8 if r==0 and f in(2,6)else 0)+(4 if r==0 and f==4 else 0));PK.append(3*(min(f,7-f)+min(r,7-r))-6)
+ N.append(d);M.append((7-r)*4+3-i%4);PM.append(A[r]+(3 if 1<r<6 and 1<f<6 else 0)-(f in(0,7))+(8 if r==0 and f in(2,6)else 0)+(4 if r==0 and f==4 else 0));PK.append(3*(min(f,7-f)+min(r,7-r))-6)
 def jr(b,s,i,p,pa,ca,out):
  f=0
  for j,k,dr in N[i]:
@@ -117,16 +117,12 @@ def txt(m):return"".join(SN[i]for i in m[0])
 def post(p,body):
  try:
   q=U.Request(E+p,data=json.dumps(body).encode(),headers={"Content-Type":"application/json"})
-  return json.load(U.urlopen(q))
+  with U.urlopen(q) as r:return json.load(r)
  except Exception as e:sys.exit(p+": "+str(e))
-w=d=l=0
 while 1:
  g=post("/game",{})
- if g["status"]=="done":break
- while g["status"]=="your_move":
-  g=post("/move",{"game_id":g["id"],"move":choose(g["position"],g["legal_moves"])})
- print(g["game_number"],g["outcome"],g["reason"],file=sys.stderr)
- if g["outcome"]=="win":w+=1
- elif g["outcome"]=="draw":d+=1
- else:l+=1
-print("wins",w,"draws",d,"losses",l,file=sys.stderr)
+ if g.get("status")=="done":break
+ while g.get("status")=="your_move":
+  g=post("/move",{"game":g.get("game"),"move":choose(g["position"],g["legal_moves"])})
+ print(g.get("game"),g.get("outcome"),g.get("reason"),file=sys.stderr)
+print("done",g.get("wins"),"W",g.get("draws"),"D",g.get("losses"),"L",file=sys.stderr)
